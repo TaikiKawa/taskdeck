@@ -319,7 +319,24 @@ async function packageWin() {
     "utf8"
   );
   rmSync(zipPath, { force: true });
-  run("tar", ["-a", "-cf", zipPath, "-C", stage, "TaskDeck"]);
+  if (IS_WIN) {
+    // Windows 同梱の tar.exe は windows-2025-vs2026 イメージで zip 作成時に落ちる (0xC0000005)。
+    // .NET の ZipFile で作る (エントリ名は UTF-8。フォルダ TaskDeck ごと入れる)。パスは環境変数で渡す。
+    run(
+      "powershell",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "Add-Type -AssemblyName System.IO.Compression.FileSystem; " +
+          "[System.IO.Compression.ZipFile]::CreateFromDirectory($env:TD_ZIP_SRC, $env:TD_ZIP_OUT, " +
+          "[System.IO.Compression.CompressionLevel]::Optimal, $true)",
+      ],
+      { env: { ...process.env, TD_ZIP_SRC: join(stage, "TaskDeck"), TD_ZIP_OUT: zipPath } }
+    );
+  } else {
+    run("tar", ["-a", "-cf", zipPath, "-C", stage, "TaskDeck"]);
+  }
   return { signed: false, notarized: false };
 }
 
