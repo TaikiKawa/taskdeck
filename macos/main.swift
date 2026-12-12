@@ -372,7 +372,6 @@ func iconPath(_ d: String) -> CGPath {
 }
 
 /// px 四方の CGImage にアイコンを描く。crop = true は Windows 用で、本体の外の余白を詰める（1024 → 864 の切り抜き）。
-/// 32px 以下はグローを付けない（ぼけて汚く見えるため）。
 func renderIcon(px: Int, crop: Bool = false) -> CGImage {
     let cs = CGColorSpace(name: CGColorSpace.sRGB)!
     let ctx = CGContext(
@@ -401,7 +400,7 @@ func renderIcon(px: Int, crop: Bool = false) -> CGImage {
     ctx.saveGState()
     ctx.addPath(body); ctx.clip()
     ctx.setLineWidth(56); ctx.setLineCap(.round); ctx.setLineJoin(.round)
-    // 白の線 5 本 + 進行中のイエロー 1 本（中央列の上段）
+    // 白の線 5 本 + 進行中の青 1 本（中央列の上段）。光彩なしの平らな線（icons.md §4）
     let white: [(CGFloat, CGFloat, CGFloat)] = [
         (314, 392, 378), (314, 512, 378), (314, 632, 378), (646, 392, 710), (646, 512, 710),
     ]
@@ -411,18 +410,8 @@ func renderIcon(px: Int, crop: Bool = false) -> CGImage {
         for (x1, y, x2) in lines { ctx.move(to: CGPoint(x: x1, y: y)); ctx.addLine(to: CGPoint(x: x2, y: y)) }
         ctx.strokePath()
     }
-    // グロー: SVG の filter (stdDeviation 8 / 24、不透明度 0.5 / 0.28) の近似。setShadow の blur は端末座標で ≒ 2σ
-    if px > 32 {
-        for (sigma, alpha) in [(24.0, 0.28), (8.0, 0.5)] as [(CGFloat, CGFloat)] {
-            for (lines, hex) in [(white, UInt32(0xFFFFFF)), (live, UInt32(0xD7FF00))] {
-                ctx.setShadow(offset: .zero, blur: 2 * sigma * s, color: color(hex, alpha))
-                strokeLines(lines, hex)
-            }
-        }
-        ctx.setShadow(offset: .zero, blur: 0, color: nil)
-    }
     strokeLines(white, 0xFFFFFF)
-    strokeLines(live, 0xD7FF00)
+    strokeLines(live, 0x2348CB)
     ctx.restoreGState()
     return ctx.makeImage()!
 }
