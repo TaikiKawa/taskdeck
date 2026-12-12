@@ -42,7 +42,7 @@ jobs:
   mac:
     needs: prep
     if: needs.prep.outputs.mac_signing == 'true'
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       HAS_CERT: "true"
     steps:

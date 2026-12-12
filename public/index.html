@@ -31,8 +31,14 @@
     --alche-radius-sheet: 12px;
 
     --alche-dur-window-hover: 120ms;
-    --alche-live: #D7FF00;
-    --alche-on-live: #000000;
+    /* Alche Blue（foundations §2-1）: 平らな一色。青の上は白だけ。
+       live = いま（エージェント実行中）/ accent = 次に押すもの（主要ボタン）。暗い面では塗り＋白文字でだけ使う */
+    --alche-blue: #2348CB;
+    --alche-on-blue: #FFFFFF;
+    --alche-live: var(--alche-blue);
+    --alche-on-live: var(--alche-on-blue);
+    --alche-accent: var(--alche-blue);
+    --alche-on-accent: var(--alche-on-blue);
     --alche-danger-light: #FF3B30;
     --alche-danger-dark: #FF453A;
 
@@ -67,8 +73,6 @@
     --alche-on-primary: #FFFFFF;
     --alche-focus-ring: #0A0A0A;
     --alche-danger: var(--alche-danger-light);
-    /* ライトではイエローを「塗り＋1px #0A0A0A の縁」で使う（foundations §2-1） */
-    --live-edge: #0A0A0A;
     /* 入力欄の縁: ライトは縁なし（components §6） */
     --control-edge: transparent;
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235E5E5B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6.5l3 3 3-3'/%3E%3C/svg%3E");
@@ -93,7 +97,6 @@
       --alche-on-primary: #000000;
       --alche-focus-ring: #FFFFFF;
       --alche-danger: var(--alche-danger-dark);
-      --live-edge: transparent;
       --control-edge: var(--alche-separator);
       --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23A3A3A3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6.5l3 3 3-3'/%3E%3C/svg%3E");
       --float-shadow: 0 8px 24px rgba(0, 0, 0, .35);
@@ -117,7 +120,6 @@
     --alche-on-primary: #000000;
     --alche-focus-ring: #FFFFFF;
     --alche-danger: var(--alche-danger-dark);
-    --live-edge: transparent;
     --control-edge: var(--alche-separator);
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23A3A3A3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6.5l3 3 3-3'/%3E%3C/svg%3E");
     --float-shadow: 0 8px 24px rgba(0, 0, 0, .35);
@@ -171,12 +173,12 @@
     margin: 0 var(--alche-space-1);
   }
 
-  /* 実行中の集計: 窓で唯一のイエロー（実行中 2件以上のとき） */
+  /* 実行中の集計: 窓で唯一の「いま」の青（実行中 2件以上のとき）。青地＋白文字 */
   .run-counter {
     display: inline-flex; align-items: center; gap: 6px; height: 22px;
     padding: 0 9px; border-radius: 9999px;
     background: var(--alche-live); color: var(--alche-on-live);
-    border: 1px solid var(--live-edge);
+    border: 1px solid var(--alche-live);
     font-size: 12px; font-weight: 600; white-space: nowrap;
   }
   .run-counter .meter { font-size: var(--alche-meter-size); font-weight: 500; }
@@ -221,12 +223,15 @@
     border-radius: var(--alche-radius-control); cursor: default; white-space: nowrap;
     transition: background-color var(--alche-dur-window-hover), color var(--alche-dur-window-hover);
   }
-  /* primary: 1画面に1つ（ツールバーの「追加」とダイアログの主操作） */
+  /* primary: 次に押すもの。1画面に1つ（ツールバーの「追加」とダイアログの主操作）。
+     青地＋白文字。ホバー・押下でも青の明るさを変えない（components §1-3） */
   button.primary {
-    background: var(--alche-primary); color: var(--alche-on-primary);
-    border: 1px solid var(--alche-primary);
+    background: var(--alche-accent); color: var(--alche-on-accent);
+    border: 1px solid var(--alche-accent);
   }
-  button.primary:hover { background: color-mix(in srgb, var(--alche-primary) 86%, var(--alche-bg)); }
+  button.primary:disabled {
+    background: var(--alche-control); color: var(--alche-text3); border-color: var(--control-edge);
+  }
   /* secondary（旧 ghost） */
   button.ghost {
     background: var(--alche-control); color: var(--alche-text);
@@ -281,7 +286,7 @@
     min-height: 80px; overflow-y: auto;
     transition: background-color var(--alche-dur-window-hover);
   }
-  /* 落とす列: hover 地（イエローにしない） */
+  /* 落とす列: hover 地（青にしない） */
   .col-body.dragover { background: var(--alche-hover); }
 
   /* ==== カード（縁 1px separator、影なし） ==== */
@@ -294,7 +299,7 @@
   .card:hover { background: var(--alche-hover); }
   /* 掴んだカード: 不透明度 90% */
   .card.dragging { opacity: .9; }
-  /* 選択中: selected 地＋タイトル 600（イエローにしない） */
+  /* 選択中: selected 地＋タイトル 600（青にしない） */
   .card.selected { background: var(--alche-selected); border-color: var(--alche-text3); }
   .card.selected .title { font-weight: 600; }
   .card .title {
@@ -348,12 +353,12 @@
   .chip.p-high { background: var(--alche-primary); color: var(--alche-on-primary); border-color: var(--alche-primary); }
   .chip.p-medium { background: var(--alche-control); color: var(--alche-text); border-color: var(--control-edge); }
   .chip.p-low { background: none; color: var(--alche-text2); border-color: var(--alche-separator); }
-  /* エージェント実行中（いま生きている）: 1件だけのときカードのチップがイエロー */
+  /* エージェント実行中（いま生きている）: 1件だけのときカードのチップが青地＋白文字 */
   .chip.run-running.is-live {
-    background: var(--alche-live); color: var(--alche-on-live); border-color: var(--live-edge);
+    background: var(--alche-live); color: var(--alche-on-live); border-color: var(--alche-live);
     font-weight: 600;
   }
-  /* 実行中が2件以上: カードは中立（グレー＋等幅）、イエローはツールバーの集計へ */
+  /* 実行中が2件以上: カードは中立（グレー＋等幅）、青はツールバーの集計へ */
   .chip.run-running:not(.is-live) {
     background: var(--alche-control); color: var(--alche-text); border-color: var(--control-edge);
     font-family: var(--alche-font-meter);
@@ -734,7 +739,7 @@ function iconBtn(name, title) {
   b.appendChild(icon(name));
   return b;
 }
-// イエロー（いま生きている）は画面に1箇所: 実行中が2件以上なら（または実行中の1件が
+// 「いま」の青（いま生きている）は画面に1箇所: 実行中が2件以上なら（または実行中の1件が
 // 今の表示に無いなら）ツールバーの「実行中 N」に集約し、カードのチップは中立にする
 let liveInToolbar = false;
 
@@ -806,7 +811,7 @@ function sortForColumn(tasks, status) {
 }
 
 function render() {
-  // 表示専用: 実行中の件数を数え、イエローの置き場所（カード or ツールバー）を決める
+  // 表示専用: 実行中の件数を数え、青の置き場所（カード or ツールバー）を決める
   const runningIds = Object.values(state.runs)
     .filter((r) => r.status === "running").map((r) => r.taskId);
   const runningVisible = state.tasks.filter((t) => runningIds.includes(t.id)).length;
